@@ -17,7 +17,7 @@
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLower?e.key.toLower():e.key]=true;if(e.key===' '){e.preventEvent?.();useItem()}});addEvent('keyup',e=>{keys[e.key.toLower?e.key.toLower():e.key]=false});
+const keys={};addEventListener('keydown',e=>{const key=e.key.toLowerCase();keys[key]=true;if(e.key===' '){e.preventDefault();useItem()}});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function addEvent(t,f){addEventListener(t,f)}
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const set=v=>keys[k]=v;b.addPointerCapture?.(1);b.addEventListener('pointerdown',e=>{e.preventDefault();set(true);if(k==='hand')useItem()});b.addEventListener('pointerup',()=>set(false));b.addEventListener('pointercancel',()=>set(false))});
 const player={x:0,y:0,a:-Math.PI/2,v:0,lap:1,progress:0,item:null};
@@ -41,7 +41,7 @@ function update(dt){if(!started)return;elapsed+=dt;resizeTrack();
  let pa=Math.atan2(player.y-center.y,player.x-center.x);if(pa<0)pa+=Math.PI*2;let prev=player.progress;let newp=(pa/(Math.PI*2));if(prev>.82&&newp<.18)player.lap++;if(player.lap>3){started=false;document.getElementById('start').style.display='grid';document.querySelector('.card p').textContent='🏁 Finished 1st! Final time: '+elapsed.toFixed(1)+'s';document.getElementById('go').textContent='RACE AGAIN'}player.progress=newp;
  racers.forEach((r,i)=>{let t=elapsed*.12*(r.v/100)+.25+i*.035;r.progress=(.25+i*.035+t)%1;let rr=pointOnOval(r.progress*Math.PI*2,i%2?18:-20);r.x+=((rr.x)-r.x)*Math.min(1,dt*2.2);r.y+=((rr.y)-r.y)*Math.min(1,dt*2.2);r.a=angleTrack(r.progress*Math.PI*2);r.lap=1+Math.floor(r.progress<prev?1:0);
  let dx=r.x-player.x,dy=r.y-player.y;if(dx*dx+dy*dy<30*30){player.v*=.75;r.x+=dx*.02;r.y+=dy*.02;shake=5}});
- itemBoxes.forEach((b,i)=>{let p=pointOnOval(b.t*Math.PI*2);let dx=p.x-player.x,dy=p.y-player.y;if(dx*dx+dy*dy<38*38&&!b.used){b.used=true;player.item=Math.random()<.55?'boost':'shell';document.getElementById('item').textContent=player.item==='boost?'⚡':'🐢';setTimeout(()=>b.used=false,4000)}});
+ itemBoxes.forEach((b,i)=>{let p=pointOnOval(b.t*Math.PI*2);let dx=p.x-player.x,dy=p.y-player.y;if(dx*dx+dy*dy<38*38&&!b.used){b.used=true;player.item=Math.random()<.55?'boost':'shell';document.getElementById('item').textContent=player.item==='boost'?"\\u26a1":"\\u{1f422}";setTimeout(()=>b.used=false,4000)}});
  particles=particles.filter(p=>p.life>0);particles.forEach(p=>{if(p.type==='shell'){p.life-=dt;p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;racers.forEach(r=>{if((r.x-p.x)**2+(r.y-p.y)**2<900){r.v=50;r.spin=1;p.life=0}})}else p.life-=dt});
  shake*=.85;document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*.72);document.getElementById('lap').textContent=Math.min(player.lap,3);
  let rank=1+racers.filter(r=>r.progress>player.progress).length;document.getElementById('pos').textContent=rank;
